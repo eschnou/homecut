@@ -106,8 +106,23 @@ async def test_the_sound_of_a_film_over_http(server, footage):
     beat = (await server.get(f"/api/projects/{pid}/sound/beat")).json()
     assert beat["cuts"] == len([s for sec in view["film"]["story"]["sections"] for s in sec["shots"] if s["title"] is None]) - 1
 
+    # What the timeline draws: how loud the music is over time, and each clip's own sound.
+    peaks = (await server.get(f"/api/projects/{pid}/sound/tracks/{track['id']}/peaks")).json()
+    assert abs(len(peaks["peaks"]) / peaks["rate"] - track["duration_s"]) < 0.5 and max(peaks["peaks"]) > 0.05
+    kept = server.studio.project_dir(pid) / "sound" / f"{track['id']}.peaks.json"
+    assert kept.is_file(), "measured once, kept beside the take"
+    assert (await server.get(f"/api/projects/{pid}/sound/tracks/tk_00/peaks")).status_code == 404
+    assets = (await server.get(f"/api/projects/{pid}/library")).json()["assets"]
+    clip = next(a for a in assets if a["kind"] == "video" and a["has_audio"])
+    own = (await server.get(f"/api/projects/{pid}/media/{clip['id']}/peaks")).json()
+    assert abs(own["duration_s"] - clip["duration_s"]) < 0.3 and max(own["peaks"]) > 0.05
+    photo = next(a for a in assets if a["kind"] == "photo")
+    assert (await server.get(f"/api/projects/{pid}/media/{photo['id']}/peaks")).json()["peaks"] == []
+    assert (await server.get(f"/api/projects/{pid}/media/nope/peaks")).status_code == 404
+
     gone = (await server.delete(f"/api/projects/{pid}/sound/tracks/{track['id']}")).json()
     assert gone["tracks"] == [] and gone["film"]["sound"]["track"] is None
+    assert not kept.exists(), "a take leaves nothing behind"
 
 
 async def test_a_song_of_ones_own_becomes_the_films_music(server, footage, tmp_path):

@@ -163,3 +163,14 @@ def test_a_title_over_a_shot_takes_no_time_and_makes_no_cut():
     changes = {c["id"]: c["duration"] for c in sound.on_the_beat(made, beats, assets, "picture")}
     assert opening.id not in changes and changes[shots[1].id] == 2.5, "the first cut is the first shot's end, not the title's"
     assert changes[shots[2].id] == 3.5, "its cut was at 6.0 and is there again"
+
+
+def test_how_loud_a_sound_is_over_time():
+    quiet_then_loud = np.concatenate([np.full(sound.RATE, 0.1, np.float32), np.full(sound.RATE // 2, -0.8, np.float32)])
+    p = sound.peaks_of(quiet_then_loud)
+    assert p.rate == sound.PEAKS_PER_S and p.duration_s == 1.5 and len(p.peaks) == 75
+    assert p.peaks[0] == pytest.approx(0.1) and p.peaks[-1] == pytest.approx(0.8), "of full scale, not stretched"
+    hour = sound.peaks_of(np.zeros(sound.RATE * 3600, np.float32))
+    assert len(hour.peaks) <= sound.PEAKS_MOST and hour.rate < sound.PEAKS_PER_S, "a long sound gets fewer readings"
+    assert abs(len(hour.peaks) / hour.rate - 3600) < 1
+    assert sound.peaks_of(np.zeros(0, np.float32)).peaks == []

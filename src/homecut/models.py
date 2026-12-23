@@ -328,6 +328,17 @@ class Track(_Model):
     engine: str = ""
 
 
+class Peaks(_Model):
+    """How loud a sound is over time, for the timeline to draw: a take of music, or a
+    clip's own sound. Derived (`sound/<id>.peaks.json`, `cache/media/<asset>/peaks.json`)."""
+
+    v: int = 1
+    rate: float = Field(50.0, description="Readings a second")
+    duration_s: float = 0.0
+    peaks: list[float] = Field(default_factory=list, description="The loudest sample of each part, 0 to 1 of "
+                                                                 "full scale")
+
+
 class Export(_Model):
     """The film made into a file: `exports/<file>`, and what is known about it. Kept
     until the user removes it; a later one does not replace it."""

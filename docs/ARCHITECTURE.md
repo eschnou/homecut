@@ -19,8 +19,8 @@ Three rules:
       film.yaml        intent: title, brief, source folders, marks (keep/drop/note per item)
       history/         one revision per change, for undo and redo
       library.json     facts: one Asset per file (derived; delete it and it is rebuilt)
-      cache/media/<asset id>/   thumb.jpg, preview.jpg, proxy.mp4, sheet.jpg
-      sound/           the takes of music: <id>.flac, <id>.m4a, <id>.json
+      cache/media/<asset id>/   thumb.jpg, preview.jpg, proxy.mp4, sheet.jpg, peaks.json
+      sound/           the takes of music: <id>.flac, <id>.m4a, <id>.json, <id>.peaks.json
       exports/         the film as files: <Title>.mp4, and <id>.json beside each
 
 `film.yaml` changes only through **ops** (`ops.py`): small named changes with validated
@@ -162,7 +162,8 @@ the footage can decide: what the film is, which moments carry it, what its chapt
 trims are held inside the clip). A new cut is one undo step. On the board every shot has a ×,
 shots are dragged to reorder, and a library panel sits beside it: drag an item onto the board
 to add it where it is dropped (double-click only looks at it, large; it adds nothing), drag a shot
-onto the panel to take it out (`web/src/features/story/{Board,Bin}.tsx`, `drag.ts`). For a
+onto the panel to take it out (`web/src/features/story/{Board,Bin}.tsx`, `drag.ts`). The
+same film can be worked on over time instead: see "The timeline". For a
 clip, the panel on the right shows the whole clip with its in and out marks (`Trim.tsx`): drag
 a mark and the screen shows the frame under it; letting go is one `update_shot`.
 
@@ -241,6 +242,58 @@ library: `sound/<id>.flac` (what the export uses), `<id>.m4a` (what the page pla
   moves it. A clip's own sound is eased in and out over 0.15 s at its cuts.
 
 Known limits: bars (the first beat of four) are not found, only beats.
+
+## The timeline
+
+The film over time on one scale (`web/src/features/timeline`). The studio docks it
+(`TimelineDock`) at the foot of the Story and Sound stages, the whole width of the window,
+so it is the same thing in the same place wherever the film is cut or scored, and keeps its
+zoom and place from one to the other; a button folds it down to its bar (remembered in the
+browser for each stage, not in the film). In Story the cut is on the page once: unfolded,
+the timeline takes the board's place and the player the room; folded, the board is back (the
+board is for choosing and ordering, a chapter at a time, with the editor's notes; the
+timeline for timing). It adds no state to the film and no op: it
+draws `buildTimeline`'s entries, follows the film's clock (`usePlayer`), and every drag is
+one of the ops that already exist, so one step to undo.
+
+- **Lanes**, top to bottom: the ruler (press and drag to move through the film), the
+  chapters, the titles (each for as long as its words stay, so a title over a shot has a
+  place here that it has not in time), the shots (everything that takes time: photos, clips,
+  title cards), the clips' own sound (bright in front of the music, dim under it, hollow when
+  silent) and the music: as it is, faint, and as the film hears it (`geometry.musicGain`: the
+  player's and the export's numbers, down under a clip in front, out over the last two
+  seconds), its beats, hatching where the film runs on after it, and every cut, marked in the
+  music's colour when it falls on a beat (`ON_BEAT_S`, as `sound.cuts_on_beat`).
+- **A cut is dragged** by either edge of a shot; it belongs to the shot in front of it.
+  *Roll* (the default): the cut moves between its two shots, the second one's in mark moves
+  with it, and the film keeps its length, so everything after stays with the music
+  (`geometry.roll`). *Ripple*: the shot in front changes length and everything after moves
+  (`geometry.ripple`); the last cut always ripples. Shift gives the other one for a drag.
+  Both hold a shot between half a second and the end of its clip. Near a beat (9 px) the cut
+  goes onto it, else onto the playhead when that is near; Alt lets it go anywhere. One
+  `update_shots`.
+- **A shot is dragged** to where its middle falls among the others: one `move_shot`. It
+  goes in front of the titles that lie over the shot it lands before (`geometry.opens`):
+  they stay with their shot. A library item dragged in from the panel lands the same way
+  (`add_shot`).
+- **While a drag lasts** nothing is sent: the lanes draw `withDraft(story, draft)`, the story
+  as the op would leave it, and a line through every lane shows where the cut is and how
+  long the shots on either side become. Escape gives the drag up.
+- **Scale**: the whole film fits by default; ⌘ and the wheel (or a pinch) zoom at the
+  pointer, the wheel alone scrolls. Scrolling moves the lanes with one CSS variable and
+  redraws the canvases, without a React render (`viewport.ts`); the playhead is moved the
+  same way on every frame.
+- **Waveforms** are facts, measured once and kept: `sound.peaks_of` gives the loudest
+  sample of each fiftieth of a second, of full scale (`Peaks`). `GET …/sound/tracks/{id}/peaks`
+  for a take (`sound/<id>.peaks.json`), `GET …/media/{asset}/peaks` for a clip's own sound,
+  read from its small copy (`cache/media/<asset>/peaks.json`). Three are measured at once
+  at most. The clips' lane draws the square root of the loudness, because phones record
+  quietly.
+
+Known limits: a clip shows its one picture side by side, not its frames; titles are only
+picked on their lane, not dragged; how loud a clip is cannot be dragged; there are no
+transitions, the cuts being hard on the page and in the export; bars are not known, so a
+cut snaps to beats only.
 
 ## The film as a file
 

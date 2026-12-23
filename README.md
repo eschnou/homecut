@@ -11,7 +11,7 @@ title and sound level can be changed by hand, and everything can be undone.
 **Nothing leaves your Mac.** The models that listen, describe, edit and compose all run
 locally. There is no account, no upload, no telemetry.
 
-![The Story stage: the library on the left, the film playing with a title over a clip, the cut in chapters below](docs/screenshots/story.jpg)
+![The Story stage: the library on the left, the film playing with a title over a clip, and the cut as a timeline across the foot of the window](docs/screenshots/story.jpg)
 
 *The Story stage. The chapters, their names and the notes beside them were proposed by the
 local editor from what the footage shows. The family in these pictures does not exist: the
@@ -27,13 +27,22 @@ The app is a path of four stages, left to right:
    item. You keep or drop with one key.
 2. **Story**: a short brief (how long, photos or clips, which sound, which shape, upright or
    wide), each question with what your library suggests. Then a first cut that plays in the
-   browser. Drag items in from the library, drag shots around, trim clips, add titles.
+   browser. Drag items in from the library, drag shots around, trim clips, add titles,
+   on a timeline or on a board of chapters.
    Three shapes: day by day, best moments, or *as a story*, where a local model acts as
    editor: it reads the library, decides on chapters and proposes a cut.
 3. **Sound**: music made for the film's length and mood, or a music file of your own
    dropped on the page. Each clip's own sound can be silent, under the music, or in front
    (the music then goes down under it). Cuts can be moved onto the beat.
 4. **Export**: the film as one mp4 (720p, 1080p or 4K), drawn from the footage itself.
+
+![The Sound stage, with the same timeline at its foot: chapters, titles, shots, each clip's own sound and the music with its beats](docs/screenshots/timeline.jpg)
+
+*The timeline is the same in Story and in Sound, across the foot of the window: the film
+over time with its sound. Drag a cut and it goes onto the beat; the marks in the music's
+colour are cuts that fall on one. A button folds it away; in Story that brings back the
+board, the cut a chapter at a time. The music in these pictures is a placeholder made for
+the screenshots, not a take from the music model.*
 
 ![The Library stage: every photo and clip of the trip, day by day](docs/screenshots/library.jpg)
 
@@ -79,9 +88,13 @@ To check the installation:
    Library ("Describe"), because it loads the language model.
 2. **Library**: arrows move, `K` keeps, `X` drops, `Space` plays. Kept items always go in the
    film; dropped ones never do.
-3. **Story**: answer the brief and take the first cut. On the board: click a shot to work on
-   it, drag to reorder, `Delete` removes, `[` and `]` change its length, `T` adds a title,
-   right-click offers a similar shot or more from the same moment. `⌘Z` undoes anything.
+3. **Story**: answer the brief and take the first cut. Click a shot to work on it, drag to
+   reorder, `Delete` removes, `[` and `]` change its length, `T` adds a title, right-click
+   offers a similar shot or more from the same moment. `⌘Z` undoes anything. The cut is shown
+   as a **timeline** at the foot of the window (the same one as in Sound): the film over time
+   with its sound. Drag a shot to move it, drag a cut to change it; near a beat of the music
+   the cut goes onto it. The arrow at its right folds it away and brings the **board**: the
+   same cut a chapter at a time, with the editor's notes.
 4. **Sound**: pick a mood or describe the music, make a take (a couple of minutes), or drop an mp3.
    Set the mix. `M` on a clip goes round silent, under the music, in front.
 5. **Export**: choose a size and make the film. A three-minute film in 1080p took 73 seconds

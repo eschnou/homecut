@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from .media import ffmpeg
-from .models import LIVE_FRONT, LIVE_UNDER, AssetView, Film, Mood, SoundAdvice, Story, TitleOn, Track
+from .models import LIVE_FRONT, LIVE_UNDER, AssetView, Film, Mood, Peaks, SoundAdvice, Story, TitleOn, Track
 from .music import LONGEST_S, SHORTEST_S
 from .ops import OpError
 from .speech import onset_flux
@@ -151,6 +151,41 @@ async def decode(path: Path) -> np.ndarray:
     raw = await ffmpeg(["-i", str(path), "-vn", "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"], capture=True,
                        what=f"reading {path.name}")
     return np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+
+
+PEAKS_V = 1  # raise it when the method changes: what was kept is then measured again
+PEAKS_PER_S = 50  # readings a second: one a pixel at the timeline's deepest zoom would be more than is seen
+PEAKS_MOST = 30000  # a longer sound gets fewer readings a second
+
+
+def peaks_of(samples: np.ndarray, rate: int = RATE, per_s: int = PEAKS_PER_S) -> Peaks:
+    """How loud a sound is over time, for drawing it: the loudest sample of each part,
+    0 to 1 (of full scale, not stretched to the loudest: a quiet clip is drawn quiet)."""
+    duration = len(samples) / rate
+    while per_s > 5 and duration * per_s > PEAKS_MOST:
+        per_s //= 2
+    step = max(1, rate // per_s)
+    whole = len(samples) // step * step
+    loud = np.abs(samples[:whole]).reshape(-1, step).max(axis=1) if whole else np.zeros(0, dtype=np.float32)
+    if whole < len(samples):  # what is left of the last part
+        loud = np.append(loud, np.abs(samples[whole:]).max())
+    return Peaks(v=PEAKS_V, rate=rate / step, duration_s=round(duration, 3),
+                 peaks=[round(float(p), 3) for p in np.minimum(loud, 1.0)])
+
+
+async def peaks(source: Path, kept: Path) -> Peaks:
+    """The loudness over time of a file's sound (`peaks_of`), measured once and kept
+    in `kept` (in the film's folder; the file itself is only read)."""
+    try:
+        if kept.stat().st_mtime >= source.stat().st_mtime:
+            known = Peaks.model_validate_json(kept.read_text())
+            if known.v == PEAKS_V:
+                return known
+    except (OSError, ValueError):
+        pass
+    found = peaks_of(await decode(source))
+    atomic_write(kept, found.model_dump_json())
+    return found
 
 
 def find_beats(samples: np.ndarray, hint: float | None = None, rate: int = RATE) -> tuple[list[float], float, float]:

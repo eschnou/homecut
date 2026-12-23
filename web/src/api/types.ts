@@ -171,6 +171,16 @@ export interface SoundAdvice {
   live_reason: string;
 }
 
+/** How loud a sound is over time, for the timeline to draw: a take of music, or a clip's own sound. */
+export interface Peaks {
+  v: number;
+  /** Readings a second. */
+  rate: number;
+  duration_s: number;
+  /** The loudest sample of each part, 0 to 1 of full scale. */
+  peaks: number[];
+}
+
 export interface BeatState {
   cuts: number;
   on_beat: number;

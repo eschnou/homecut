@@ -16,6 +16,7 @@ import { clock, seconds } from "@/lib/format";
 import { useProject } from "@/state/project";
 import { navigate } from "@/state/route";
 import { Button, EmptyState, IconButton, Kbd, Modal, Spinner } from "@/ui";
+import { useTimelinePrefs } from "../timeline/prefs";
 import { Bin } from "./Bin";
 import { Board } from "./Board";
 import { addTitle, useBoard } from "./drag";
@@ -202,6 +203,8 @@ export function StoryStage() {
   const op = useProject((s) => s.op);
   const [briefOpen, setBriefOpen] = useState(false);
   const binOpen = useBoard((s) => s.binOpen);
+  // The cut is on the page once: the timeline at the foot of the window, or the board.
+  const timeline = useTimelinePrefs((s) => s.story);
   const entries = useMemo(
     () => buildTimeline(film.story, assets, film.titles.on),
     [film.story, assets, film.titles.on],
@@ -363,12 +366,14 @@ export function StoryStage() {
             />
           )}
         </div>
-        <Board
-          projectId={projectId}
-          story={film.story}
-          entries={entries}
-          current={current}
-        />
+        {!timeline && (
+          <Board
+            projectId={projectId}
+            story={film.story}
+            entries={entries}
+            current={current}
+          />
+        )}
       </div>
       <ShotMenu projectId={projectId} entries={entries} />
       {briefOpen && (

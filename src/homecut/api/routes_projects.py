@@ -154,6 +154,13 @@ async def remove_track(pid: str, track_id: str, s: StudioDep):
     return s.remove_track(pid, track_id).model_dump(mode="json")
 
 
+@router.get("/{pid}/sound/tracks/{track_id}/peaks")
+async def track_peaks(pid: str, track_id: str, s: StudioDep):
+    """How loud a take of music is over time: `{rate, duration_s, peaks}`, `rate` values
+    a second, each 0 to 1. Measured on first asking, then kept beside the take."""
+    return JSONResponse((await s.track_peaks(pid, track_id)).model_dump(mode="json"), headers={"Cache-Control": IMMUTABLE})
+
+
 @router.get("/{pid}/sound/tracks/{name}")
 async def get_track(pid: str, name: str, s: StudioDep):
     """A take of music: `<id>.m4a` (what the page plays) or `<id>.flac` (the original)."""
@@ -201,6 +208,13 @@ async def reveal_export(pid: str, export_id: str, s: StudioDep):
 async def reveal(s: StudioDep, pid: str, body: RevealBody | None = None):
     s.reveal(pid, (body or RevealBody()).asset_id)
     return {"ok": True}
+
+
+@router.get("/{pid}/media/{asset_id}/peaks")
+async def asset_peaks(s: StudioDep, pid: str, asset_id: str):
+    """How loud a clip's own sound is over time, like a take's. Empty for a photo or a
+    clip with no sound. The page adds ?v= like for the other copies."""
+    return JSONResponse((await s.asset_peaks(pid, asset_id)).model_dump(mode="json"), headers={"Cache-Control": IMMUTABLE})
 
 
 @router.get("/{pid}/media/{asset_id}/{name}")

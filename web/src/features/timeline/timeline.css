@@ -1,0 +1,557 @@
+/* The timeline, docked at the foot of the Story and Sound stages, the whole width of
+ * the window: a bar, then the lanes on one scale of time, beside a gutter that names them. */
+
+.tl {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  height: 262px;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+  background: var(--bg-1);
+  user-select: none;
+}
+
+/* Folded away: only its bar, which unfolds it. */
+.tl--folded {
+  height: auto;
+}
+.tl--folded .tl-bar {
+  border-bottom: 0;
+  cursor: pointer;
+}
+.tl--folded .tl-bar:hover .tl-bar__name {
+  color: var(--text);
+}
+
+/* ── the bar ─────────────────────────────────────── */
+.tl-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 var(--s-2) 0 var(--s-3);
+  border-bottom: 1px solid var(--line);
+}
+.tl-bar__name {
+  margin-right: var(--s-3);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tl-bar__hint {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tl-bar__hint b {
+  color: var(--text-2);
+  font-weight: 600;
+}
+.tl-bar__meta {
+  margin: 0 var(--s-2);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+.tl-bar__toggle {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+  height: 22px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tl-bar__toggle:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.tl-bar__toggle:disabled {
+  color: var(--text-4);
+}
+.tl-bar__toggle svg {
+  width: 13px;
+  height: 13px;
+}
+.tl-bar__toggle[data-on="true"] {
+  color: var(--music);
+}
+.tl-bar__sep {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--s-1);
+  background: var(--line-2);
+}
+.tl-bar__zoom {
+  flex: none;
+  width: 84px;
+  height: 16px;
+  appearance: none;
+  background: transparent;
+}
+.tl-bar__zoom::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--text-3) var(--fill, 0%), var(--bg-4) var(--fill, 0%));
+}
+.tl-bar__zoom::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--text-2);
+}
+.tl-bar__zoom:hover::-webkit-slider-thumb {
+  background: var(--text);
+}
+
+/* ── the lanes ───────────────────────────────────── */
+.tl-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  /* ruler, chapters, titles, shots, the clips' own sound, music */
+  grid-template-rows: 18px 17px 20px minmax(40px, 1fr) 30px minmax(30px, 0.62fr);
+}
+.tl-gutter {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  border-right: 1px solid var(--line);
+}
+.tl-gutter__cell {
+  display: grid;
+  place-items: center;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-4);
+}
+.tl-gutter__cell:last-child {
+  border-bottom: 0;
+}
+.tl-gutter__cell svg {
+  width: 13px;
+  height: 13px;
+}
+.tl-area {
+  position: relative;
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bg-0);
+}
+.tl-ruler {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-1);
+  cursor: col-resize;
+  touch-action: none;
+}
+.tl-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tl-track {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+.tl-track:last-of-type {
+  border-bottom: 0;
+}
+/* What a lane holds moves with the scroll, all at once. */
+.tl-lane,
+.tl-over {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--tl-sx, 0) * -1px));
+  will-change: transform;
+}
+.tl-over {
+  z-index: 5;
+  pointer-events: none;
+}
+.tl-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: var(--s-3);
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tl-hint--quiet {
+  color: var(--text-4);
+}
+.tl-hint__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-underline-offset: 2px;
+  pointer-events: auto;
+}
+.tl-hint__link:hover {
+  color: var(--text);
+}
+
+/* ── chapters ────────────────────────────────────── */
+.tl-track--chapters {
+  background: var(--bg-1);
+}
+.tl-chapter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  /* Its name stays in sight while any of the chapter is. */
+  padding: 0 6px 0 max(6px, calc((var(--tl-sx, 0) - var(--x, 0)) * 1px + 6px));
+  overflow: hidden;
+  border: 0;
+  border-left: 1px solid var(--line-3);
+  background: transparent;
+  color: var(--text-3);
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  text-align: left;
+}
+.tl-chapter--alt {
+  background: rgba(255, 255, 255, 0.025);
+}
+.tl-chapter:hover {
+  color: var(--text);
+}
+
+/* ── titles ──────────────────────────────────────── */
+.tl-title {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  display: flex;
+  align-items: center;
+  padding: 0 5px 0 7px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px;
+  background: rgba(229, 143, 181, 0.16);
+  box-shadow:
+    inset 2px 0 0 var(--title),
+    inset 0 0 0 1px rgba(229, 143, 181, 0.28);
+  color: var(--text);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: left;
+}
+.tl-title:hover {
+  background: rgba(229, 143, 181, 0.26);
+}
+.tl-title--on,
+.tl-title--on:hover {
+  box-shadow:
+    inset 2px 0 0 var(--title),
+    inset 0 0 0 1.5px var(--accent);
+}
+
+/* ── shots ───────────────────────────────────────── */
+.tl-shot {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  overflow: hidden;
+  border-radius: var(--r-1);
+  background-color: var(--bg-2);
+  /* The picture, side by side for as long as the shot lasts. */
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+  background-position: left center;
+  /* a hairline between neighbours */
+  clip-path: inset(0 1px 0 0 round var(--r-1));
+  cursor: grab;
+  touch-action: none;
+  contain: layout paint;
+}
+.tl-track--shots[data-moving="true"] .tl-shot:not(.tl-shot--lifted) {
+  transition: left 140ms var(--ease);
+}
+.tl-shot--title {
+  background: #000;
+}
+.tl-shot--gone {
+  background: repeating-linear-gradient(135deg, transparent 0 7px, rgba(255, 255, 255, 0.04) 7px 8px), var(--bg-2);
+}
+.tl-shot__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(8, 8, 9, 0.6), rgba(8, 8, 9, 0) 42%, rgba(8, 8, 9, 0) 64%, rgba(8, 8, 9, 0.58));
+  pointer-events: none;
+}
+.tl-shot__label,
+.tl-shot__len {
+  position: absolute;
+  left: 5px;
+  color: var(--text);
+  font-size: 10px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+}
+.tl-shot__label {
+  top: 3px;
+  font-weight: 600;
+}
+.tl-shot__len {
+  bottom: 3px;
+  left: auto;
+  right: 7px;
+  color: var(--text-2);
+}
+/* A clip, as against a photo: a line in the accent's colour along its foot. */
+.tl-shot--clip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 1px;
+  bottom: 0;
+  z-index: 1;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.tl-shot__words {
+  position: absolute;
+  inset: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  pointer-events: none;
+}
+.tl-shot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+.tl-shot:hover::after {
+  box-shadow: inset 0 0 0 1px var(--line-3);
+}
+.tl-shot--on::after,
+.tl-shot--on:hover::after {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.tl-shot--lifted {
+  z-index: 3;
+  opacity: 0.92;
+  clip-path: none;
+  cursor: grabbing;
+}
+.tl-shot--lifted::after {
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+[data-dragging="move"] .tl-shot {
+  cursor: grabbing;
+}
+
+/* The edges: where a cut is taken hold of. */
+.tl-shot__handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  cursor: ew-resize;
+}
+.tl-shot__handle--left {
+  right: auto;
+  left: 0;
+}
+.tl-shot__handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  width: 2px;
+  height: 16px;
+  max-height: 60%;
+  border-radius: 2px;
+  background: var(--text);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity var(--t-fast) var(--ease);
+}
+.tl-shot__handle--left::after {
+  right: auto;
+  left: 3px;
+}
+.tl-shot:hover .tl-shot__handle::after {
+  opacity: 0.55;
+}
+.tl-shot__handle:hover::after,
+.tl-shot--cut .tl-shot__handle:not(.tl-shot__handle--left)::after,
+.tl-shot--rolled .tl-shot__handle--left::after {
+  opacity: 1;
+  background: var(--accent);
+}
+.tl-shot--cut::after {
+  box-shadow:
+    inset -2px 0 0 var(--accent),
+    inset 0 0 0 1px var(--accent-line);
+}
+.tl-shot--rolled::after {
+  box-shadow:
+    inset 2px 0 0 var(--accent),
+    inset 0 0 0 1px var(--accent-line);
+}
+[data-dragging="cut"],
+[data-dragging="cut"] * {
+  cursor: ew-resize !important;
+}
+.tl-insert {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  z-index: 4;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+/* ── the sounds ──────────────────────────────────── */
+.tl-track--live {
+  background: var(--bg-0);
+  cursor: pointer;
+}
+.tl-track--music {
+  background: rgba(79, 195, 200, 0.035);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+/* While a cut is dragged: a line through every lane, in the music's colour on a beat. */
+.tl-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--accent);
+  opacity: 0.75;
+}
+.tl-guide[data-snapped="beat"] {
+  background: var(--music);
+  opacity: 1;
+}
+/* How long the shots on either side of the cut become. */
+.tl-guide__read,
+.tl-guide__beat {
+  position: absolute;
+  top: 60px; /* under the ruler, the chapters and the titles: at the head of the shots */
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(8, 8, 9, 0.9);
+  color: var(--text);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.tl-guide__read i {
+  color: var(--text-3);
+  font-style: normal;
+}
+.tl-guide__read--before {
+  right: 7px;
+}
+.tl-guide__read--after {
+  left: 7px;
+}
+.tl-guide__beat {
+  top: 2px;
+  left: 5px;
+  background: var(--music);
+  color: #04191a;
+  font-weight: 600;
+}
+
+/* ── the playhead ────────────────────────────────── */
+.tl-needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 6;
+  width: 1px;
+  margin-left: -0.5px;
+  background: #fff;
+  pointer-events: none;
+  will-change: transform;
+}
+.tl-needle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -5px;
+  width: 11px;
+  height: 10px;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+}
+
+/* ── scrolling sideways ──────────────────────────── */
+.tl-scrollbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 7;
+  height: 7px;
+}
+.tl-scrollbar__thumb {
+  position: absolute;
+  left: 0;
+  bottom: 1px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--bg-4);
+  transition:
+    height var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
+}
+.tl-scrollbar:hover .tl-scrollbar__thumb {
+  height: 6px;
+  background: var(--line-3);
+}

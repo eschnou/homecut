@@ -3,6 +3,7 @@ import { ExportStage } from "@/features/export/ExportStage";
 import { LibraryStage } from "@/features/library/LibraryStage";
 import { SoundStage } from "@/features/sound/SoundStage";
 import { StoryStage } from "@/features/story/StoryStage";
+import { TimelineDock } from "@/features/timeline/Timeline";
 import { useProject } from "@/state/project";
 import { navigate, type Stage } from "@/state/route";
 import { Button, EmptyState, Spinner } from "@/ui";
@@ -71,6 +72,8 @@ export function Studio({ projectId, stage }: { projectId: string; stage: Stage }
               {stage === "sound" && <SoundStage />}
               {stage === "export" && <ExportStage />}
             </main>
+            {/* The film over time, in the same place and on the same scale wherever it is cut or scored. */}
+            {(stage === "story" || stage === "sound") && <TimelineDock stage={stage} />}
           </div>
         </div>
       )}

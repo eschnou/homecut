@@ -21,7 +21,7 @@ function BinTile({ projectId, asset, used }: { projectId: string; asset: Asset; 
     <div
       className={clsx("bin-tile", used > 0 && "bin-tile--used", lifted && "bin-tile--lifted")}
       data-asset={asset.id}
-      title={`${asset.label} · score ${asset.score}${asset.describe ? ` · ${asset.describe.caption}` : ""}\nDrag onto the board to add it. Double-click to look at it.`}
+      title={`${asset.label} · score ${asset.score}${asset.describe ? ` · ${asset.describe.caption}` : ""}\nDrag it into the film to add it. Double-click to look at it.`}
       draggable
       onDragStart={(e) => {
         e.dataTransfer.effectAllowed = "copy";
@@ -73,7 +73,7 @@ function Preview({ projectId, items, asset, used }: { projectId: string; items: 
     `Score ${asset.score}`,
     asset.kind === "video" ? seconds(Math.round(asset.duration_s ?? 0)) : "Photo",
     asset.day ? dayLabel(asset.day, true) : null,
-    used ? "Already in the film" : "Not in the film: drag it onto the board to add it",
+    used ? "Already in the film" : "Not in the film: drag it into the film to add it",
   ].filter(Boolean);
   return (
     <Modal
@@ -231,7 +231,7 @@ export function Bin({ projectId, entries }: { projectId: string; entries: Entry[
           onChange={(e) => (setQuery(e.target.value), setShown(PAGE))}
         />
       </label>
-      <p className="bin__hint">Drag onto the board to add. Double-click to look.</p>
+      <p className="bin__hint">Drag into the film to add. Double-click to look.</p>
       <div className="bin__grid scroll-y">
         {items.slice(0, shown).map((a) => (
           <BinTile key={a.id} projectId={projectId} asset={a} used={used[a.id] ?? 0} />

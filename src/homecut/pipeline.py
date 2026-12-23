@@ -37,6 +37,7 @@ from .models import (
     Film,
     Job,
     JobKind,
+    Peaks,
     ProjectSummary,
     ProjectView,
     SoundAdvice,
@@ -89,6 +90,7 @@ class Studio:
         self.describer = describer or (MockDescriber() if settings.engine == "mock" else LLMDescriber(settings))
         self._system: dict[str, Any] = self._system_base()
         self._poll: asyncio.Task | None = None
+        self._measuring = asyncio.Semaphore(3)  # sounds read at once for their waveforms
 
     # ───────────────────────────── lifecycle ─────────────────────────────
 
@@ -450,11 +452,38 @@ class Studio:
         self.store.require(pid)
         return sound.track_file(self.project_dir(pid), track_id, kind)
 
+    async def track_peaks(self, pid: str, track_id: str) -> Peaks:
+        """How loud a take of music is over time, for the timeline to draw."""
+        flac = self.track_file(pid, track_id, "flac")
+        if not flac.is_file():
+            raise KeyError(f"No piece of music '{track_id}'.")
+        async with self._measuring:
+            return await sound.peaks(flac, flac.with_suffix(".peaks.json"))
+
+    async def asset_peaks(self, pid: str, asset_id: str) -> Peaks:
+        """How loud a clip's own sound is over time. Nothing for a photo or a silent clip."""
+        asset = self.asset(pid, asset_id)
+        folder = self.project_dir(pid)
+        nothing = Peaks(v=sound.PEAKS_V, rate=sound.PEAKS_PER_S)
+        if asset.kind == "photo" or not asset.has_audio:
+            return nothing
+        # The small copy has the same sound and is read much faster than a 4K file.
+        small = folder / asset.media.proxy if asset.media and asset.media.proxy else None
+        source = small if small and small.is_file() else Path(asset.path)
+        if not source.is_file():
+            raise KeyError(f"'{asset.name}' is not on disk any more")
+        try:
+            async with self._measuring:
+                return await sound.peaks(source, analysis.media_dir(folder, asset.id) / "peaks.json")
+        except ToolError:  # a sound that cannot be read is drawn as no sound
+            return nothing
+
     def remove_track(self, pid: str, track_id: str) -> ProjectView:
         """Delete a take of music from disk. This cannot be undone; the film stops using it."""
         folder = self.project_dir(pid)
         for kind in ("flac", "m4a"):
             sound.track_file(folder, track_id, kind).unlink(missing_ok=True)
+        sound.track_file(folder, track_id, "flac").with_suffix(".peaks.json").unlink(missing_ok=True)
         (sound.folder(folder) / f"{track_id}.json").unlink(missing_ok=True)
         if self.store.load(pid).sound.track == track_id:
             self.apply_op(pid, "choose_track", {"id": None})

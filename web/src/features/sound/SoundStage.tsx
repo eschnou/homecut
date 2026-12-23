@@ -13,8 +13,8 @@ import { Button, ConfirmModal, DraftInput, DraftTextArea, EmptyState, IconButton
 import { usePlayer } from "../story/clock";
 import { useBoard } from "../story/drag";
 import { Player } from "../story/Player";
-import { LIVE_NAME, LiveSound, liveArgs, liveOf, nextLive } from "../story/LiveSound";
-import { buildTimeline, type Entry, filmLength, totalOf } from "../story/timeline";
+import { LiveSound, liveArgs, nextLive } from "../story/LiveSound";
+import { buildTimeline, type Entry, filmLength } from "../story/timeline";
 import "../story/story.css";
 import "./sound.css";
 
@@ -331,35 +331,15 @@ function MixCard({ projectId, advice, refresh }: { projectId: string; advice: So
   );
 }
 
-/** The film as one strip: how long each shot is, and where a clip's own sound is heard. */
-function Strip({ entries, current }: { entries: Entry[]; current: Entry | undefined }) {
-  const total = totalOf(entries);
-  const head = usePlayer((s) => (total ? Math.round((s.time / total) * 1000) / 10 : 0));
+/** Under the player: what the colours of the timeline's sound lane mean, and the sound of the shot on screen. */
+function SoundLine({ current }: { current: Entry | undefined }) {
   const clip = current?.asset?.kind === "video" && current.asset.has_audio;
   return (
     <div className="strip">
-      <div className="strip__bar">
-        {entries.filter((e) => !e.over).map((e) => {
-          const live = e.asset?.kind === "video" && e.asset.has_audio;
-          return (
-            <button
-              key={e.shot.id}
-              type="button"
-              className={clsx("strip__shot", e.shot.title != null && "strip__shot--title", live && "strip__shot--clip", live && e.shot.sound && (liveOf(e.shot) === "front" ? "strip__shot--heard" : "strip__shot--under"), e === current && "strip__shot--on")}
-              style={{ flexGrow: e.t1 - e.t0 }}
-              data-shot={e.shot.id}
-              title={`${e.shot.title ?? e.asset?.label ?? "?"}${live ? ` · ${LIVE_NAME[liveOf(e.shot)]}` : ""}`}
-              onClick={() => usePlayer.getState().seekShot(e.index)}
-            />
-          );
-        })}
-        <span className="strip__head" style={{ left: `${head}%` }} />
-      </div>
       <div className="strip__line">
         <span className="strip__key strip__key--heard" /> clip in front
         <span className="strip__key strip__key--under" /> under the music
         <span className="strip__key strip__key--clip" /> silent
-        <span className="strip__key" /> photo
         <span className="grow" />
         {current && (
           <>
@@ -478,7 +458,7 @@ export function SoundStage() {
       </aside>
       <div className="sound__main">
         <Player projectId={projectId} entries={entries} upright={film.brief.framing === "portrait"} />
-        <Strip entries={entries} current={current} />
+        <SoundLine current={current} />
       </div>
     </div>
   );

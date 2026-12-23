@@ -8,6 +8,7 @@ import type {
   OpArgs,
   OpName,
   OpResponse,
+  Peaks,
   ProjectSummary,
   ProjectView,
   SoundAdvice,
@@ -83,6 +84,9 @@ export const api = {
       headers: { "Content-Type": "application/octet-stream" },
       body: file,
     }),
+  trackPeaks: (id: string, trackId: string) => request<Peaks>("GET", `${p(id)}/sound/tracks/${encodeURIComponent(trackId)}/peaks`),
+  assetPeaks: (id: string, asset: Pick<Asset, "id" | "media">) =>
+    request<Peaks>("GET", `${p(id)}/media/${encodeURIComponent(asset.id)}/peaks?v=${asset.media?.v ?? 0}`),
   removeTrack: (id: string, trackId: string) => request<ProjectView>("DELETE", `${p(id)}/sound/tracks/${encodeURIComponent(trackId)}`),
 
   library: (id: string) => request<{ assets: Asset[] }>("GET", `${p(id)}/library`),
