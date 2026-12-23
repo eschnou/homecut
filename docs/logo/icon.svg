@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Homecut">
+  <!-- A house in two shots, joined at a cut. -->
+  <rect width="512" height="512" rx="112" fill="#111113"/>
+  <path d="M92 232 256 100l31.8 25.6L194.4 416H122a30 30 0 0 1-30-30Z" fill="#f2a33a" stroke="#f2a33a" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M314.5 147.1 420 232v154a30 30 0 0 1-30 30H227.9Z" fill="#f6e7cf" stroke="#f6e7cf" stroke-width="10" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,546 @@
+/* Library: steps / filters / (grid | inspector). The pictures are the page. */
+
+.library {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+/* ── steps ─────────────────────────────────────────────────────────── */
+
+.steps {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-1);
+  flex: none;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-h);
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.step__icon {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: var(--text-3);
+}
+.step__icon svg {
+  width: 13px;
+  height: 13px;
+}
+.step__icon .spinner {
+  width: 11px;
+  height: 11px;
+}
+.step__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-3);
+}
+.step--done .step__icon {
+  color: var(--ok);
+}
+.step--running {
+  border-color: var(--accent-line);
+  color: var(--text);
+}
+.step__count,
+.step__eta {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.step__run {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -6px 0 2px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.step__run:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.step__run svg {
+  width: 11px;
+  height: 11px;
+}
+.steps__scan {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+.library__warn {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  flex: none;
+}
+.library__warn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+/* ── filters ───────────────────────────────────────────────────────── */
+
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.filters__days {
+  display: flex;
+  gap: 4px;
+  margin-left: var(--s-2);
+}
+.filters__sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--s-1);
+  background: var(--line-2);
+}
+.chip {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  transition:
+    background var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.chip:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.filters__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 230px;
+}
+.filters__search svg {
+  position: absolute;
+  left: 8px;
+  width: 13px;
+  height: 13px;
+  color: var(--text-3);
+  pointer-events: none;
+}
+.filters__search .input {
+  padding-left: 27px;
+}
+.filters__count {
+  min-width: 78px;
+  text-align: right;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+/* ── grid ──────────────────────────────────────────────────────────── */
+
+.library__body {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.library__grid {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 var(--s-3) var(--s-8);
+}
+.day__head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  margin: 0 calc(-1 * var(--s-3));
+  padding: var(--s-4) var(--s-3) var(--s-2);
+  background: linear-gradient(var(--bg-0) 70%, transparent);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 500;
+  letter-spacing: 0.005em;
+}
+.day__count {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-family: var(--font-mono);
+}
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+/* The last row keeps its tiles at their natural width instead of stretching them. */
+.tiles::after {
+  content: "";
+  flex-grow: 1000;
+}
+
+.tile {
+  position: relative;
+  min-width: 0;
+  max-height: 220px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-1);
+  background: var(--bg-2);
+  overflow: hidden;
+  cursor: default;
+  outline: 0 solid transparent;
+  transition: outline-color var(--t-fast) var(--ease);
+}
+.tile img,
+.tile video,
+.tile__pending {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tile:hover {
+  outline: 2px solid var(--line-3);
+}
+.tile--selected,
+.tile--selected:hover {
+  outline: 2px solid var(--accent);
+  z-index: 2;
+}
+.tile--drop img {
+  opacity: 0.28;
+  filter: grayscale(1);
+}
+.tile__label {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 10px;
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease);
+}
+.tile:hover .tile__label,
+.tile--selected .tile__label {
+  opacity: 1;
+}
+.tile__badges {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  display: flex;
+  gap: 3px;
+}
+.tile__badge {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 10px;
+  line-height: 14px;
+}
+.tile__badge svg {
+  width: 9px;
+  height: 9px;
+}
+.tile__marks {
+  position: absolute;
+  left: 5px;
+  bottom: 7px;
+  display: flex;
+  gap: 4px;
+  color: #fff;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+}
+.tile__marks svg {
+  width: 12px;
+  height: 12px;
+}
+.tile__pick {
+  position: absolute;
+  right: 5px;
+  bottom: 7px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.tile--drop .tile__pick {
+  background: var(--bg-4);
+  color: var(--text-2);
+}
+.tile__pick svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+/* The score, as a hairline along the bottom: longer is better. */
+.tile__score {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+}
+.tile__score[data-known="no"] {
+  background: var(--line-3);
+}
+
+/* ── inspector ─────────────────────────────────────────────────────── */
+
+.insp {
+  flex: none;
+  width: clamp(340px, 34vw, 520px);
+  border-left: 1px solid var(--line);
+  background: var(--bg-1);
+}
+.insp-viewer {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #000;
+  min-height: 200px;
+}
+.insp-viewer img,
+.insp-viewer video {
+  display: block;
+  max-width: 100%;
+  max-height: 56vh;
+}
+.insp-viewer--empty {
+  padding: var(--s-6);
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+.insp-live {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 3px 9px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: var(--fs-xs);
+}
+.insp-live:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+.insp-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-3) 0;
+}
+.insp-head__label {
+  padding: 1px 6px;
+  border-radius: var(--r-1);
+  background: var(--bg-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.insp-head__when {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.insp-picks {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3);
+}
+.insp-picks .kbd {
+  margin-left: 2px;
+  opacity: 0.7;
+}
+.insp-score {
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1;
+}
+.insp-section {
+  padding: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.insp-section > .eyebrow {
+  margin: 0 0 var(--s-2);
+}
+.insp-caption {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-lg);
+  line-height: 1.45;
+}
+.insp-caption--none {
+  color: var(--text-3);
+  font-size: var(--fs-md);
+}
+.insp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.insp-tag {
+  padding: 1px 7px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.insp-tag:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.insp-parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.insp-parts li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: 2px 0;
+}
+.insp-parts .mono {
+  color: var(--text-3);
+  flex: none;
+}
+.insp-speech {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+.insp-speech li {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: var(--s-2);
+  padding: 2px 0;
+}
+.insp-speech button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  text-align: right;
+  line-height: 20px;
+}
+.insp-speech button:hover {
+  text-decoration: underline;
+}
+.insp-takes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.insp-take {
+  position: relative;
+  width: 72px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-1);
+  background: var(--bg-3);
+  overflow: hidden;
+  outline: 0 solid transparent;
+}
+.insp-take img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.insp-take[aria-current="true"] {
+  outline: 2px solid var(--accent);
+}
+.insp-take__best {
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 9px;
+  font-weight: 700;
+}
+.insp-facts {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+}
+.insp-facts__name {
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+}
+.insp-error {
+  color: var(--danger);
+}
+
+.steps__lang {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.steps__lang .select {
+  width: auto;
+  height: 24px;
+  padding: 0 6px;
+  font-size: var(--fs-sm);
+}

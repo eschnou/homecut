@@ -1,0 +1,166 @@
+/* The film as a file: what it will be on the left, the file itself on the right. */
+
+.export {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+.export__side {
+  flex: none;
+  width: clamp(340px, 30vw, 440px);
+  padding: var(--s-3);
+  border-right: 1px solid var(--line);
+  background: var(--bg-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.export__main {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  background: #000;
+}
+.export__video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.exp-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-4);
+  background: var(--bg-0);
+}
+.exp-card h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-1);
+  font-size: var(--fs-md, 14px);
+  font-weight: 600;
+}
+.exp-card h2 svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+.exp-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px var(--s-4);
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-sm);
+}
+.exp-facts dt {
+  color: var(--text-3);
+}
+.exp-facts dd {
+  margin: 0;
+  min-width: 0;
+}
+.exp-warn {
+  color: var(--stale);
+}
+.exp-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--fs-sm);
+}
+.exp-row__name {
+  color: var(--text-2);
+}
+.exp-make {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+.exp-make .btn {
+  flex: none;
+}
+.exp-hint {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+.exp-job {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--s-2);
+}
+.exp-job__line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-sm);
+}
+.exp-job__eta {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.exp-error {
+  margin: 0;
+  color: var(--danger, #ff7a66);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+
+.exp-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.exp-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+}
+.exp-item--on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.exp-item__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.exp-item__name {
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.exp-item__facts {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.exp-item__stale {
+  color: var(--stale);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}

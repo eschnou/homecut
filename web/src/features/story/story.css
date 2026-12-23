@@ -1,0 +1,1050 @@
+/* Story: the brief, then player + shot panel over the storyboard. */
+
+/* ── the brief ─────────────────────────────────────────────────────── */
+
+.story-brief {
+  height: 100%;
+  padding: var(--s-8) var(--s-6) var(--s-12);
+}
+.brief {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+.modal .brief {
+  gap: var(--s-5);
+}
+.modal .brief__head {
+  display: none;
+}
+.brief__head h1 {
+  margin: 0 0 var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.brief__head p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-lg);
+  line-height: 1.5;
+}
+.brief__warn {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-3);
+  color: var(--stale);
+  font-size: var(--fs-md);
+}
+.brief__warn svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.brief__warn span {
+  flex: 1;
+}
+.brief-q {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.brief-q legend {
+  padding: 0;
+  font-size: var(--fs-xl);
+  font-weight: 600;
+}
+.brief-q__reason {
+  margin: 4px 0 var(--s-3);
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+.brief-q__note {
+  margin: var(--s-2) 0 0;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.brief-q__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.brief-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 120px;
+  max-width: 240px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-3);
+  background: var(--bg-1);
+  color: var(--text);
+  text-align: left;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
+}
+.brief-opt:hover {
+  border-color: var(--line-3);
+  background: var(--bg-2);
+}
+.brief-opt--on,
+.brief-opt--on:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.brief-opt__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+.brief-opt__tag {
+  padding: 0 6px;
+  border-radius: var(--r-full);
+  background: var(--bg-4);
+  color: var(--text-2);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.brief-opt--on .brief-opt__tag {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.brief-opt__hint {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+.brief__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+.brief__foot > span {
+  flex: 1;
+}
+.brief__wish {
+  width: 100%;
+  resize: vertical;
+}
+.brief__job {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.brief__job-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.brief__job-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.brief__error {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-2);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
+/* In the dialog the button stays in sight however far the questions scroll. */
+.modal__body:has(> .brief) {
+  padding-bottom: 0;
+}
+.modal .brief__foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: var(--s-3) 0 var(--s-4);
+  background: var(--bg-1);
+}
+
+/* ── the cut ───────────────────────────────────────────────────────── */
+
+.story {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+.story__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+.story__bar {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-1);
+  flex: none;
+}
+.story__bar .btn {
+  align-self: center;
+}
+.story__len {
+  font-size: var(--fs-xl);
+  font-weight: 600;
+}
+.story__facts {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.story__top {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 220px;
+}
+.player {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  background: #000;
+}
+.screen {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  cursor: pointer;
+  container-type: size;
+}
+/* The film's frame: 16:9 (or 9:16 for an upright film), as large as the space allows. */
+.screen__frame {
+  position: relative;
+  container-type: size; /* titles are sized by the frame */
+  width: min(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+}
+.screen__frame--upright {
+  width: min(100cqw, 100cqh * 9 / 16);
+  aspect-ratio: 9 / 16;
+}
+.screen__layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  overflow: hidden;
+}
+.screen__layer--on {
+  opacity: 1;
+}
+/* Behind a picture that does not fill the screen (a portrait one): itself, blurred. */
+.screen__back {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  filter: blur(28px) brightness(0.45);
+}
+.screen__front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  will-change: transform;
+}
+/* A title. Its sizes are in the frame's own height, so it looks the same at any size of window. */
+.screen__layer--words {
+  pointer-events: none;
+}
+/* The shot darkens a little while words are on it. */
+.title__shade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+.title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  padding: 8% 7%;
+  text-align: center;
+  line-height: 1.1;
+  pointer-events: none;
+}
+.title--over {
+  text-shadow: 0 0.04em 0.45em rgba(0, 0, 0, 0.55);
+}
+.title--bottom {
+  justify-content: flex-end;
+}
+.title--bottom_left {
+  align-items: flex-start;
+  justify-content: flex-end;
+  text-align: left;
+}
+.title__more {
+  font-size: 0.45em;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  opacity: 0.92;
+}
+.screen__missing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+}
+.scrub {
+  position: relative;
+  height: 14px;
+  flex: none;
+  background: var(--bg-2);
+  cursor: pointer;
+  touch-action: none;
+}
+.scrub__fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--accent);
+  opacity: 0.85;
+}
+.scrub__mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--bg-0);
+}
+.player__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1) var(--s-2);
+  background: var(--bg-1);
+  border-top: 1px solid var(--line);
+  flex: none;
+}
+.screen__time {
+  margin-left: var(--s-2);
+  font-size: var(--fs-sm);
+}
+.screen__time span {
+  color: var(--text-3);
+}
+
+/* ── the shot on screen ────────────────────────────────────────────── */
+
+.shotp {
+  flex: none;
+  width: 320px;
+  padding: var(--s-3);
+  border-left: 1px solid var(--line);
+  background: var(--bg-1);
+}
+.shotp__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.shotp__label {
+  padding: 1px 6px;
+  border-radius: var(--r-1);
+  background: var(--bg-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.shotp__n {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.shotp__caption {
+  margin: var(--s-3) 0;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+.shotp__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  border-top: 1px solid var(--line);
+}
+.shotp__name {
+  flex: 1;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.shotp__value {
+  min-width: 44px;
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+.shotp__of {
+  color: var(--text-3);
+}
+/* A clip from end to end, with its in and out marks. */
+.trim {
+  padding: var(--s-2) 0 var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.trim__marks {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  min-height: 26px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.trim__marks b {
+  margin-left: 4px;
+  color: var(--text);
+  font-weight: 500;
+}
+.trim__len {
+  color: var(--accent);
+}
+.trim__track {
+  height: 32px;
+  padding: 0 10px; /* room for the marks at either end of the clip */
+  border-radius: var(--r-1);
+  background: var(--bg-3);
+  touch-action: none;
+  user-select: none;
+}
+.trim__lane {
+  position: relative;
+  height: 100%;
+}
+.trim__range {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-block: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  cursor: grab;
+}
+.trim__range:active {
+  cursor: grabbing;
+}
+.trim__mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  background: var(--accent);
+  cursor: ew-resize;
+}
+.trim__mark--in {
+  transform: translateX(-100%);
+  border-radius: 3px 0 0 3px;
+}
+.trim__mark--out {
+  border-radius: 0 3px 3px 0;
+}
+/* the grip, and a wider place to catch it */
+.trim__mark::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--accent-ink);
+}
+.trim__mark::before {
+  content: "";
+  position: absolute;
+  inset: -3px -5px;
+}
+.trim__mark:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+  z-index: 1;
+}
+.trim__head {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  pointer-events: none;
+}
+.trim__said {
+  position: absolute;
+  bottom: 4px;
+  height: 3px;
+  min-width: 2px;
+  border-radius: 2px;
+  background: var(--text-2);
+  opacity: 0.7;
+}
+.trim__ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  color: var(--text-3);
+  font-size: 10px;
+}
+.shotp__why,
+.shotp__keys {
+  margin: var(--s-3) 0 0;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.9;
+}
+.shotp__why {
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+  line-height: 1.5;
+}
+
+/* ── the storyboard ────────────────────────────────────────────────── */
+
+.story__board {
+  flex: 0 1 44%;
+  min-height: 170px;
+  padding: 0 var(--s-3) var(--s-6);
+  border-top: 1px solid var(--line);
+}
+.chapter__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  padding: var(--s-3) 0 var(--s-2);
+}
+.chapter__title {
+  width: 16em;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+}
+.chapter__len {
+  flex: none;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+/* Why the editor made this chapter: read at a glance, in full on hover. */
+.chapter__note {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  font-style: italic;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.story__idea {
+  margin: var(--s-3) 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+}
+.chapter__shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 66px;
+  padding-bottom: 6px; /* room to drop after the last row */
+}
+.shot {
+  position: relative;
+  width: 112px;
+  height: 66px;
+  border-radius: var(--r-1);
+  background: var(--bg-2);
+  outline: 0 solid transparent;
+  cursor: grab;
+}
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--r-1);
+}
+.shot:hover {
+  outline: 2px solid var(--line-3);
+}
+.shot--on,
+.shot--on:hover {
+  outline: 2px solid var(--accent);
+  z-index: 1;
+}
+.shot--lifted {
+  opacity: 0.3;
+}
+/* Where a dragged thing would land: a bar in the gap in front of (or after) the tile. */
+.shot--drop-before::before,
+.shot--drop-after::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  z-index: 3;
+}
+.shot--drop-before::before {
+  left: -5px;
+}
+.shot--drop-after::after {
+  right: -5px;
+}
+.shot__len {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 10px;
+  line-height: 15px;
+  pointer-events: none;
+}
+.shot__len svg {
+  width: 9px;
+  height: 9px;
+}
+.shot__gone {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+/* One click takes a shot out. Shown on hover so the board stays calm. */
+.shot__x {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease);
+}
+.shot__x svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.5;
+}
+.shot:hover .shot__x,
+.shot__x:focus-visible {
+  opacity: 1;
+}
+.shot__x:hover {
+  background: var(--danger);
+}
+
+/* ── the library, a column on the left ─────────────────────────────── */
+
+.bin {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: clamp(280px, 23vw, 380px);
+  border-right: 1px solid var(--line);
+  background: var(--bg-1);
+  min-height: 0;
+}
+.bin__head,
+.bin__filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--s-2) var(--s-3) 0;
+  flex: none;
+}
+.bin__title {
+  font-weight: 600;
+}
+.bin__count {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.bin__filters .select {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  font-size: var(--fs-sm);
+}
+.bin__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: var(--s-2) var(--s-3);
+  flex: none;
+}
+.bin__search svg {
+  position: absolute;
+  left: 8px;
+  width: 13px;
+  height: 13px;
+  color: var(--text-3);
+  pointer-events: none;
+}
+.bin__search .input {
+  padding-left: 27px;
+}
+.bin__hint {
+  flex: none;
+  margin: 0 var(--s-3) var(--s-2);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.bin__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  grid-auto-rows: max-content;
+  gap: 4px;
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 0 var(--s-3) var(--s-4);
+}
+.bin-tile {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--r-1);
+  background: var(--bg-3);
+  overflow: hidden;
+  cursor: grab;
+}
+.bin-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bin-tile:hover {
+  outline: 2px solid var(--line-3);
+}
+.bin-tile--lifted {
+  opacity: 0.35;
+}
+.bin-tile--used img {
+  opacity: 0.45;
+}
+.bin-tile__len {
+  position: absolute;
+  left: 3px;
+  bottom: 5px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 10px;
+  line-height: 15px;
+}
+.bin-tile__used {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.bin-tile__used svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 3;
+}
+.bin-tile__score {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+}
+.bin__more {
+  grid-column: 1 / -1;
+  height: 30px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-2);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.bin__more:hover {
+  background: var(--bg-hover);
+}
+.bin__none {
+  grid-column: 1 / -1;
+  margin: var(--s-6) 0;
+  color: var(--text-3);
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+/* A shot dragged over the library: letting go takes it out. */
+.bin__drop {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  border: 2px dashed var(--danger);
+  background: rgba(20, 8, 8, 0.86);
+  color: var(--danger);
+  font-weight: 600;
+  pointer-events: none;
+}
+.bin--over .bin__drop {
+  display: grid;
+}
+
+/* ── looking at a library item, large ──────────────────────────────── */
+
+.look__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+}
+.look__at {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+.look__media {
+  position: relative;
+  height: min(66vh, 720px);
+  border-radius: var(--r-2);
+  background: #000;
+  overflow: hidden;
+}
+.look__media img,
+.look__media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.look__step {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+.look__step--prev {
+  left: var(--s-2);
+}
+.look__step--next {
+  right: var(--s-2);
+}
+.look__caption {
+  margin: var(--s-3) 0 0;
+}
+.look__facts {
+  margin: var(--s-1) 0 0;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+/* ── a shot's menu, and what it proposes ───────────────────────────── */
+
+.picker {
+  width: 440px;
+  max-width: calc(100vw - 16px);
+  padding: var(--s-3);
+}
+.picker__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: var(--s-2);
+}
+.picker__title {
+  font-weight: 600;
+}
+.picker__hint,
+.picker__none {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.picker__none {
+  margin: var(--s-4) 0 var(--s-2);
+}
+.picker__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  max-height: min(52vh, 420px);
+}
+.picker__item {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-1);
+  background: var(--bg-3);
+  overflow: hidden;
+}
+.picker__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.picker__item:hover {
+  outline: 2px solid var(--accent);
+}
+.picker__item--added img {
+  opacity: 0.4;
+}
+.picker__why {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  max-width: calc(100% - 6px);
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 10px;
+  line-height: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── titles ── */
+.shot--title {
+  display: grid;
+  place-items: center;
+  background: #0d0d0f;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.shot__words {
+  display: -webkit-box;
+  max-width: 100%;
+  padding: 0 8px 10px;
+  overflow: hidden;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.shot__len svg.shot__t {
+  width: 9px;
+  height: 9px;
+}
+.chapter__tools {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.chapter__head:hover .chapter__tools,
+.chapter__tools:focus-within {
+  opacity: 1;
+}
+.titlep__words {
+  width: 100%;
+  margin: var(--s-2) 0 2px;
+}
+.titlep__hint {
+  margin: 0 0 var(--s-2);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.titlep__look {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-1);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.titlep__look span {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}
+.titlep .select {
+  flex: 1;
+  min-width: 0;
+}
+.titlep .slider {
+  flex: 1;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.swatch[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.swatch--own {
+  overflow: hidden;
+  border-radius: 4px;
+  width: 26px;
+}
+.swatch--own::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.swatch--own::-webkit-color-swatch {
+  border: 0;
+}

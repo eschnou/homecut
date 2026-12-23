@@ -1,0 +1,331 @@
+/* The Sound stage: what to ask the music for on the left, the film playing with it on the right. */
+
+.sound {
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+/* A music file held over the page, or on its way in. */
+.sound__drop {
+  position: absolute;
+  inset: var(--s-3);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  border: 2px dashed var(--accent);
+  border-radius: var(--r-3, 12px);
+  background: color-mix(in srgb, var(--bg-1, #0b0b0c) 88%, transparent);
+  color: var(--text-2);
+  pointer-events: none;
+}
+.sound__drop svg {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+.sound__drop strong {
+  color: var(--text);
+  font-size: var(--fs-lg, 18px);
+}
+.snd-own {
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.snd-take__note {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+.sound__side {
+  flex: none;
+  width: clamp(340px, 30vw, 440px);
+  padding: var(--s-3);
+  border-right: 1px solid var(--line);
+  background: var(--bg-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.sound__wait {
+  display: grid;
+  place-items: center;
+  height: 200px;
+}
+.sound__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+.sound__main .player {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.snd-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--bg-0, transparent);
+}
+.snd-card h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 650;
+}
+.snd-card h2 svg {
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+}
+.snd-card h3 {
+  margin: var(--s-3) 0 0;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.snd-card__why {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.snd-card > .btn,
+.snd-card > button.btn {
+  align-self: flex-start;
+}
+.snd-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.snd-moods__tag {
+  margin-left: 6px;
+  color: var(--accent);
+  font-size: 10px;
+}
+.snd-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 30px;
+}
+.snd-row__name {
+  flex: none;
+  width: 124px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.snd-row .slider {
+  flex: 1 1 0;
+}
+.snd-row__hint {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+.snd-bpm {
+  width: 64px;
+  text-align: center;
+}
+.snd-make {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-1);
+}
+.snd-make .btn {
+  flex: none;
+}
+.snd-job {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--s-1);
+}
+.snd-job__line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-sm);
+}
+.snd-job__eta {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.snd-error {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-2);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.snd-takes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.snd-take {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+}
+.snd-take--on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.snd-take__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 1px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+.snd-take__name {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.snd-take__on {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+.snd-take__on svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3;
+}
+.snd-take__facts {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.snd-take__warn {
+  color: var(--stale);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+/* ── the film as one strip ─────────────────────────────────────────── */
+
+.strip {
+  flex: none;
+  padding: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.strip__bar {
+  position: relative;
+  display: flex;
+  gap: 1px;
+  height: 34px;
+}
+.strip__shot {
+  flex: 1 1 0;
+  min-width: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--bg-3);
+}
+.strip__shot--clip {
+  background: color-mix(in srgb, var(--accent) 28%, var(--bg-3));
+}
+.strip__shot--under {
+  background: color-mix(in srgb, var(--accent) 62%, var(--bg-3));
+}
+.strip__shot--heard {
+  background: var(--accent);
+}
+.strip__shot:hover {
+  filter: brightness(1.3);
+}
+.strip__shot--on {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+  z-index: 1;
+}
+.strip__head {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  pointer-events: none;
+}
+.strip__line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 30px;
+  margin-top: var(--s-2);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.strip__key {
+  width: 10px;
+  height: 10px;
+  margin-left: var(--s-2);
+  border-radius: 2px;
+  background: var(--bg-3);
+}
+.strip__key--clip {
+  background: color-mix(in srgb, var(--accent) 28%, var(--bg-3));
+}
+.strip__key--under {
+  background: color-mix(in srgb, var(--accent) 62%, var(--bg-3));
+}
+.strip__key--heard {
+  background: var(--accent);
+}
+.strip__label {
+  padding: 1px 6px;
+  border-radius: var(--r-1);
+  background: var(--bg-3);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.strip__none {
+  color: var(--text-3);
+}
+.strip__keys {
+  margin-left: var(--s-4);
+  line-height: 1.9;
+}
+
+.strip__shot--title {
+  background: repeating-linear-gradient(135deg, var(--bg-3) 0 3px, transparent 3px 6px);
+}
