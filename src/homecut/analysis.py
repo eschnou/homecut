@@ -20,10 +20,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from .media import ToolError, ffmpeg, remove_quietly
+from .media import HDR_DEVICE, HDR_TO_SDR, ToolError, ffmpeg, remove_quietly
 from .models import Asset, Look, Media
 
-MEDIA_V = 1
+MEDIA_V = 2  # 2: HDR clips tone-mapped to SDR (their copies were flat before)
 LOOK_V = 1
 
 THUMB_PX = 400
@@ -103,21 +103,23 @@ def compose_sheet(frames: list[Image.Image], times: list[float]) -> Image.Image:
 
 async def _encode_proxy(asset: Asset, tmp: Path) -> None:
     scale = (
+        (HDR_TO_SDR + "," if asset.hdr else "") +
         f"fps={PROXY_FPS},"
         f"scale='if(gte(iw,ih),min({PROXY_PX},iw),-2)':'if(gte(iw,ih),-2,min({PROXY_PX},ih))',"
         "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p"
     )
     audio = ["-c:a", "aac", "-b:a", "128k", "-ac", "2"] if asset.has_audio else ["-an"]
     tail = ["-g", "15", *audio, "-movflags", "+faststart", "-f", "mp4", str(tmp)]
+    device = HDR_DEVICE if asset.hdr else []
     try:
-        await ffmpeg(["-hwaccel", "videotoolbox", "-i", asset.path, "-vf", scale,
+        await ffmpeg([*device, "-hwaccel", "videotoolbox", "-i", asset.path, "-vf", scale,
                       "-c:v", "h264_videotoolbox", "-b:v", "2600k", *tail])
         if tmp.stat().st_size > 2000:
             return
     except (ToolError, OSError):
         pass
     # The hardware encoder refuses odd sizes and more than a few sessions at once.
-    await ffmpeg(["-i", asset.path, "-vf", scale, "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", *tail],
+    await ffmpeg([*device, "-i", asset.path, "-vf", scale, "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", *tail],
                  what=f"making a small copy of {asset.name}")
 
 

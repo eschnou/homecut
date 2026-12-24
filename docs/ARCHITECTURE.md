@@ -95,7 +95,8 @@ the same picture", "someone speaks"). A kept item is 100, a dropped one 0. No hi
 - Without the spoken language set, about 7 of the 9 clips marked "someone speaks" are
   songs the beat detector missed (people singing along, music with no drums).
 - Pixel motion photos are flagged but the clip inside them is not extracted yet.
-- HDR video is flagged; nothing converts it yet (this ffmpeg build has no zscale).
+- HDR video is flagged, and converted to SDR by VideoToolbox (`scale_vt`) in the small copies
+  and in the film (this ffmpeg build has no zscale).
 - Descriptions and scores were read over one library (548 items); their quality on other
   kinds of footage is unknown.
 
@@ -325,9 +326,8 @@ sides. It is made from the footage itself, not from the small copies the page pl
 
 Measured on the test film (2:47, 46 shots, 21 of them clips): 73 seconds for 1080p, 218 MB.
 
-Known limits: clips shot in HDR are not tone-mapped (this ffmpeg has no `zscale`): they would
-come out flat, and none was in the footage tried. Cuts are hard cuts, as on the page. The
-frame rate is 30 whatever the footage has.
+Known limits: the film is SDR, clips shot in HDR are converted to it. Cuts are hard cuts, as on
+the page. The frame rate is 30 whatever the footage has.
 
 ## Next
 

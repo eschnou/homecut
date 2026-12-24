@@ -124,3 +124,55 @@ async def test_the_film_is_made_into_a_file(studio, footage):
     await studio.jobs.wait_idle(120)
     assert again.status == "done" and [e.file for e in studio.view(pid).exports] == ["Trip.mp4", "Trip 2.mp4"]
     assert [e.file for e in studio.remove_export(pid, made.id).exports] == ["Trip 2.mp4"] and not path.exists()
+
+
+def save_hdr_clip(path, source: str = "testsrc2=s=640x360:r=30", transfer: str = "arib-std-b67",
+                  rotation: int = 0) -> None:
+    """One second of HDR: HEVC 10 bits, BT.2020, HLG unless told otherwise, optionally filmed upright."""
+    flat = path.with_name(f"flat_{path.name}")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                    f"{source},format=gbrp10le,scale=out_color_matrix=bt2020nc:out_range=tv,format=yuv420p10le",
+                    "-t", "1", "-c:v", "libx265", "-x265-params",
+                    f"colorprim=bt2020:transfer={transfer}:colormatrix=bt2020nc:log-level=error",
+                    "-tag:v", "hvc1", str(flat)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-display_rotation", str(rotation), "-i", str(flat),
+                    "-c", "copy", str(path)], check=True)
+
+
+@needs_ffmpeg
+async def test_an_hdr_clip_is_brought_to_sdr_and_stays_upright(tmp_path):
+    clip = tmp_path / "hlg.mov"
+    await asyncio.to_thread(save_hdr_clip, clip, rotation=90)
+    a = Asset(id="a1", label="V001", kind="video", path=str(clip), name="hlg.mov", source="s", hdr=True,
+              duration_s=1.0, width=360, height=640)
+    shot = Shot(asset="a1", duration=1.0)
+    piece = render.Piece(0, shot, a, 0, 30)
+    out = tmp_path / "piece.h264"
+    await render._clip_piece(piece, TitleStyle(), 1280, 720, out, tmp_path)
+    made = await asyncio.to_thread(probe, out, "v:0")
+    assert (made["width"], made["height"], int(made["nb_read_frames"])) == (1280, 720, 30)
+
+    from homecut import analysis
+
+    proxy = tmp_path / "proxy.mp4"
+    await analysis._encode_proxy(a, proxy)
+    small = await asyncio.to_thread(probe, proxy, "v:0")
+    assert int(small["height"]) > int(small["width"]), "an upright clip stays upright"
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("transfer", ["arib-std-b67", "smpte2084"])
+async def test_the_colours_of_an_hdr_clip_are_bt709(tmp_path, transfer):
+    from homecut import analysis
+
+    clip, proxy = tmp_path / "red.mov", tmp_path / "proxy.mp4"
+    await asyncio.to_thread(save_hdr_clip, clip, "color=red:s=320x320:r=30", transfer)
+    a = Asset(id="a1", label="V001", kind="video", path=str(clip), name="red.mov", source="s", hdr=True,
+              duration_s=1.0, width=320, height=320)
+    await analysis._encode_proxy(a, proxy)
+    raw = await asyncio.to_thread(
+        subprocess.run, ["ffmpeg", "-loglevel", "error", "-i", str(proxy), "-frames:v", "1", "-pix_fmt", "yuv420p",
+                         "-f", "rawvideo", "-"], check=True, capture_output=True)
+    y, u, v = raw.stdout[0], raw.stdout[320 * 320], raw.stdout[320 * 320 * 5 // 4]
+    # Red is (63, 102, 240) in BT.709 and (74, 97, 240) in BT.2020.
+    assert abs(y - 63) <= 3 and abs(u - 102) <= 2 and v >= 236
