@@ -142,7 +142,7 @@ Or environment variables for one run: `HOMECUT_HOME`, `HOMECUT_PORT`,
 ## Limits of version 1
 
 - macOS on Apple Silicon only.
-- Clips shot in HDR are not converted: they come out flat.
+- Clips shot in HDR are converted to SDR; the film itself is never HDR.
 - Cuts are hard cuts; there are no cross-fades or other effects.
 - The film is 30 frames a second, whatever the footage has.
 - One look for all the titles of a film.

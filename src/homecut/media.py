@@ -11,6 +11,18 @@ FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 FFPROBE = shutil.which("ffprobe") or "ffprobe"
 
 
+# HDR clips (HLG or PQ) brought to the SDR BT.709 of the film. Homebrew's ffmpeg has no
+# zscale, so VideoToolbox does the tone mapping: the frames come upright from the decoder,
+# go to the GPU, are converted by scale_vt and come back. setparams tells the filters that
+# follow about the new matrix; without it they convert the colours back to BT.2020.
+# Put HDR_DEVICE before the inputs and HDR_TO_SDR first in the clip's filter chain.
+HDR_DEVICE = ["-init_hw_device", "videotoolbox=vt", "-filter_hw_device", "vt"]
+HDR_TO_SDR = ("format=p010le,hwupload,"
+              "scale_vt=color_matrix=bt709:color_primaries=bt709:color_transfer=bt709,"
+              "hwdownload,format=p010le,"
+              "setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709")
+
+
 class ModelUnavailable(RuntimeError):
     """The language model cannot answer right now (not running, out of memory, busy
     restarting). Nothing is wrong with the item that was being worked on, so the

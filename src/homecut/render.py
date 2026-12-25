@@ -33,7 +33,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 from . import titles
-from .media import FFMPEG, ToolError, ffmpeg
+from .media import FFMPEG, HDR_DEVICE, HDR_TO_SDR, ToolError, ffmpeg
 from .models import Asset, Export, Film, Shot, TitleStyle
 from .ops import OpError
 
@@ -345,10 +345,11 @@ async def _clip_piece(piece: Piece, look: TitleStyle, w: int, h: int, out: Path,
     titles fading on it, exactly its number of frames."""
     asset, shot, seconds = piece.asset, piece.shot, piece.frames / FPS
     assert asset is not None
-    inputs = ["-ss", f"{shot.start:.3f}", "-t", f"{seconds + 0.5:.3f}", "-i", asset.path]
+    inputs = [*(HDR_DEVICE if asset.hdr else []), "-ss", f"{shot.start:.3f}", "-t", f"{seconds + 0.5:.3f}",
+              "-i", asset.path]
     bw, bh = max(2, w // 16 * 2), max(2, h // 16 * 2)
     graph = [
-        f"[0:v]fps={FPS},split=2[a][b]",
+        f"[0:v]{HDR_TO_SDR + ',' if asset.hdr else ''}fps={FPS},split=2[a][b]",
         (f"[a]scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},"
          f"gblur=sigma={0.025 * w / 8:.2f},lutyuv=y=val*0.45,scale={w}:{h}[back]"),
         f"[b]scale={w}:{h}:force_original_aspect_ratio=decrease[front]",
