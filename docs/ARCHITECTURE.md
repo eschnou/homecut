@@ -312,6 +312,9 @@ sides. It is made from the footage itself, not from the small copies the page pl
   of a pixel, which ffmpeg's own zoom is not); a clip is cut, fitted over itself blurred and
   given its titles by ffmpeg (a title is a PNG drawn by `title_image`, faded in the graph).
   Titles are drawn from the font's file with the page's own layout (`.title` in story.css).
+  A photo is read the right way up and in standard colours (`media.upright`), for the page's
+  small copies and for the film alike: a phone's photo is in wider colours (Display P3) and
+  looks dull when its numbers are read as they are.
   All pieces share one encoder setting and have no B-frames, so they are joined byte for
   byte: nothing is encoded twice. Three pieces are drawn at once.
 - **Sound** (`render.mix_sound`): the music with its level, down under the clips that are

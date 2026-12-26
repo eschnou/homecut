@@ -18,12 +18,12 @@ import io
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont
 
-from .media import ToolError, ffmpeg, remove_quietly
+from .media import ToolError, ffmpeg, remove_quietly, upright
 from .models import Asset, Look, Media
 
-MEDIA_V = 1
+MEDIA_V = 2  # 2: photos with wider colours are brought to standard ones
 LOOK_V = 1
 
 THUMB_PX = 400
@@ -59,7 +59,7 @@ def photo_previews(asset: Asset, project_dir: Path) -> Media:
     out.mkdir(parents=True, exist_ok=True)
     with Image.open(asset.path) as im:
         im.draft("RGB", (PREVIEW_PX, PREVIEW_PX))  # JPEG: decode small, much faster
-        im = ImageOps.exif_transpose(im).convert("RGB")
+        im = upright(im)
         im.thumbnail((PREVIEW_PX, PREVIEW_PX), Image.Resampling.LANCZOS)
         im.save(out / "preview.jpg", "JPEG", quality=86)
         im.thumbnail((THUMB_PX, THUMB_PX), Image.Resampling.LANCZOS)
