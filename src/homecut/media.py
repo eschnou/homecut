@@ -1,11 +1,15 @@
-"""ffmpeg and ffprobe, run as subprocesses that die with the task that awaits them."""
+"""ffmpeg and ffprobe, run as subprocesses that die with the task that awaits them,
+and a photo brought to the colours of a screen."""
 
 from __future__ import annotations
 
 import asyncio
 import contextlib
+import io
 import shutil
 from pathlib import Path
+
+from PIL import Image, ImageCms, ImageOps
 
 FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 FFPROBE = shutil.which("ffprobe") or "ffprobe"
@@ -47,6 +51,22 @@ async def ffmpeg(args: list[str], *, capture: bool = False, what: str = "ffmpeg"
         tail = "\n".join(err.decode(errors="replace").strip().splitlines()[-4:])
         raise ToolError(f"{what} failed: {tail or f'exit code {proc.returncode}'}")
     return out or b""
+
+
+def upright(im: Image.Image) -> Image.Image:
+    """A photo as it is meant to be seen: the right way up and in standard colours. A phone's
+    photo says its colours are wider than a screen's (Display P3); read as they are, it looks dull."""
+    im = ImageOps.exif_transpose(im)
+    said = im.info.get("icc_profile")
+    if said:
+        if im.mode not in ("RGB", "CMYK", "L"):
+            im = im.convert("RGB")
+        try:
+            return ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(said)),
+                                             ImageCms.createProfile("sRGB"), outputMode="RGB")
+        except ImageCms.PyCMSError:  # not a profile for this kind of picture: its numbers are all there is
+            pass
+    return im.convert("RGB")
 
 
 def remove_quietly(*paths: Path | None) -> None:

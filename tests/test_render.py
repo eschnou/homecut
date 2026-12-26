@@ -5,12 +5,14 @@ from __future__ import annotations
 import asyncio
 import json
 import subprocess
+from pathlib import Path
 
 import numpy as np
 import pytest
 from conftest import needs_ffmpeg
+from PIL import Image
 
-from homecut import render
+from homecut import analysis, render
 from homecut.models import Asset, Film, Section, Shot, Story, TitleStyle
 
 
@@ -124,3 +126,21 @@ async def test_the_film_is_made_into_a_file(studio, footage):
     await studio.jobs.wait_idle(120)
     assert again.status == "done" and [e.file for e in studio.view(pid).exports] == ["Trip.mp4", "Trip 2.mp4"]
     assert [e.file for e in studio.remove_export(pid, made.id).exports] == ["Trip 2.mp4"] and not path.exists()
+
+
+def test_a_photo_with_wider_colours_is_shown_in_standard_ones_by_the_page_and_the_film(tmp_path):
+    """A phone's photo says its colours are wider than a screen's (Display P3): read as they are, it looks dull."""
+    wide = Path("/System/Library/ColorSync/Profiles/Display P3.icc").read_bytes()
+    Image.new("RGB", (64, 48), (200, 60, 60)).save(tmp_path / "wide.png", icc_profile=wide)
+    Image.new("RGB", (64, 48), (200, 60, 60)).save(tmp_path / "plain.png")
+
+    def seen(name: str) -> tuple[tuple[int, ...], tuple[int, ...]]:
+        a = Asset(id=name, label="X001", kind="photo", path=str(tmp_path / f"{name}.png"), name=name, source="s")
+        _, front = render._photo(a.path, 64, 36)
+        with Image.open(tmp_path / analysis.photo_previews(a, tmp_path).preview) as page:
+            return front.getpixel((front.width // 2, front.height // 2))[:3], page.convert("RGB").getpixel((32, 24))
+
+    film, page = seen("wide")
+    assert film[0] > 208 and film[1] < 52, "a wider red is a stronger red on a screen"
+    assert all(abs(a - b) <= 4 for a, b in zip(film, page, strict=True)), "the page shows what the film does"
+    assert seen("plain")[0] == (200, 60, 60), "a photo that says nothing of its colours is left as it is"

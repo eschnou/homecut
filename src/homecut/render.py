@@ -33,7 +33,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 from . import titles
-from .media import FFMPEG, ToolError, ffmpeg
+from .media import FFMPEG, ToolError, ffmpeg, upright
 from .models import Asset, Export, Film, Shot, TitleStyle
 from .ops import OpError
 
@@ -270,7 +270,7 @@ def _photo(path: str, w: int, h: int) -> tuple[Image.Image, Image.Image]:
     larger than needed so that it stays sharp when it grows."""
     with Image.open(path) as im:
         im.draft("RGB", (w * 2, h * 2))
-        im = ImageOps.exif_transpose(im).convert("RGB")
+        im = upright(im)
     small = ImageOps.fit(im, (max(2, w // 8), max(2, h // 8)), Image.Resampling.BILINEAR)
     small = small.filter(ImageFilter.GaussianBlur(0.025 * w / 8)).point(lambda v: round(v * 0.45))
     back = small.resize((w, h), Image.Resampling.BILINEAR).convert("RGBA")
