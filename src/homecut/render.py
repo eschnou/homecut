@@ -332,12 +332,27 @@ def _draw_still(piece: Piece, look: TitleStyle, w: int, h: int, out: Path, stop:
             proc.wait(5)
 
 
-async def _still_piece(piece: Piece, look: TitleStyle, w: int, h: int, out: Path) -> None:
-    stop = threading.Event()
+async def _in_thread(fn: Callable, *args, stop: threading.Event | None = None):
+    """`fn(*args)` in a thread, waited for even when the export is stopped: a thread cannot be
+    stopped from outside, and what it still writes would outlive the work folder. `stop` tells it
+    to end at its next step."""
+    job = asyncio.ensure_future(asyncio.to_thread(fn, *args))
     try:
-        await asyncio.to_thread(_draw_still, piece, look, w, h, out, stop)
-    finally:
-        stop.set()  # stopped from outside: the thread sees it at its next frame
+        return await asyncio.shield(job)
+    except asyncio.CancelledError:
+        if stop is not None:
+            stop.set()
+        while not job.done():  # stopped once more meanwhile (the film, then each of its workers): wait on
+            with contextlib.suppress(asyncio.CancelledError):
+                await asyncio.wait([job])
+        if not job.cancelled():
+            job.exception()  # what it failed with is of no use to anyone now
+        raise
+
+
+async def _still_piece(piece: Piece, look: TitleStyle, w: int, h: int, out: Path) -> None:
+    stop = threading.Event()  # set when the export is stopped: the thread sees it at its next frame
+    await _in_thread(_draw_still, piece, look, w, h, out, stop, stop=stop)
 
 
 async def _clip_piece(piece: Piece, look: TitleStyle, w: int, h: int, out: Path, work: Path) -> None:
@@ -358,7 +373,7 @@ async def _clip_piece(piece: Piece, look: TitleStyle, w: int, h: int, out: Path,
     last = "v0"
     for n, wd in enumerate(piece.words, start=1):
         png = work / f"title_{piece.index}_{n}.png"
-        await asyncio.to_thread(lambda wd=wd, png=png: title_image(wd.text, look, w, h, wd.over).save(png))
+        await _in_thread(lambda wd=wd, png=png: title_image(wd.text, look, w, h, wd.over).save(png))
         a, b = wd.t0 - piece.t0, wd.until - piece.t0  # when the words are up, in this piece's own time
         # Words that came up during the shot before are already part of the way in: their
         # picture runs on a clock that starts `lead` earlier, and that head is cut off.
@@ -436,13 +451,13 @@ async def mix_sound(film: Film, pieces: list[Piece], music: Path | None, work: P
                      what="reading the music")
         # Only a real clip in front pushes the music down, as on the page.
         dips = [(p.t0, p.t1, (1 - film.sound.duck) * p.shot.level) for p in heard if p.asset.kind == "video"]
-        await asyncio.to_thread(_lay_music, mix, raw, film.sound.music_level, dips, total)
+        await _in_thread(_lay_music, mix, raw, film.sound.music_level, dips, total)
     for p in heard:
         raw_clip = await ffmpeg(["-ss", f"{p.shot.start:.3f}", "-t", f"{p.frames / FPS:.3f}", "-i", p.asset.path, "-vn",
                                  "-ac", "2", "-ar", str(RATE), "-f", "f32le", "-"], capture=True,
                                 what=f"reading the sound of {p.asset.label}")
-        await asyncio.to_thread(_lay_clip, mix, raw_clip, p.t0, film.sound.live_level * p.shot.level)
-    await asyncio.to_thread(_ease, mix)
+        await _in_thread(_lay_clip, mix, raw_clip, p.t0, film.sound.live_level * p.shot.level)
+    await _in_thread(_ease, mix)
     mix.flush()
     del mix
     return out

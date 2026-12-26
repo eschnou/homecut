@@ -321,7 +321,8 @@ sides. It is made from the footage itself, not from the small copies the page pl
 - **Files**: an `Export` record (`exports/<id>.json`) beside each film, listed in the
   project view; `film_at` is the film's `updated_at` when it was made, so the page can say
   that the film has changed since. A new one never replaces an older one. Stopping the job
-  kills ffmpeg and clears the pieces (`cache/render/<job id>`).
+  kills ffmpeg, waits for the threads that draw to end (`render._in_thread`: a thread cannot
+  be stopped from outside) and clears the pieces (`cache/render/<job id>`).
 
 Measured on the test film (2:47, 46 shots, 21 of them clips): 73 seconds for 1080p, 218 MB.
 
