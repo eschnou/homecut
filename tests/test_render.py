@@ -5,10 +5,13 @@ from __future__ import annotations
 import asyncio
 import json
 import subprocess
+import threading
+import time
 
 import numpy as np
 import pytest
 from conftest import needs_ffmpeg
+from PIL import Image
 
 from homecut import render
 from homecut.models import Asset, Film, Section, Shot, Story, TitleStyle
@@ -124,3 +127,28 @@ async def test_the_film_is_made_into_a_file(studio, footage):
     await studio.jobs.wait_idle(120)
     assert again.status == "done" and [e.file for e in studio.view(pid).exports] == ["Trip.mp4", "Trip 2.mp4"]
     assert [e.file for e in studio.remove_export(pid, made.id).exports] == ["Trip 2.mp4"] and not path.exists()
+
+
+async def test_an_export_that_is_stopped_waits_for_what_it_is_drawing(tmp_path, monkeypatch):
+    """Drawing runs in threads, and a thread cannot be stopped from outside: the export gives up
+    only once they have ended, so that nothing is written after its work folder is removed."""
+    assets = {"a0": asset(0, "video", tmp=tmp_path, duration_s=5.0)}
+    film = film_of([Shot(title="Summer", duration=2.5, sound=False), Shot(asset="a0", duration=3.0)])
+    clip = render.plan(film, assets)[0]
+    assert clip.words, "a clip with a title on it"
+    started = threading.Event()
+
+    def slow(text, look, w, h, over):
+        started.set()
+        time.sleep(0.3)
+        return Image.new("RGBA", (w, h))
+
+    monkeypatch.setattr(render, "title_image", slow)
+    drawing = asyncio.create_task(render._clip_piece(clip, film.titles, 160, 90, tmp_path / "piece.h264", tmp_path))
+    await asyncio.to_thread(started.wait, 5)
+    drawing.cancel()
+    await asyncio.sleep(0)
+    drawing.cancel()  # the film is stopped, then each of its workers: twice
+    with pytest.raises(asyncio.CancelledError):
+        await drawing
+    assert list(tmp_path.glob("title_*.png")), "the title's picture was written before the export gave up"
