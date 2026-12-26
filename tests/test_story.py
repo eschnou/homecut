@@ -188,6 +188,26 @@ async def test_another_item_takes_a_shots_place(studio, footage):
     assert back.start + back.duration <= (clip.duration_s or 0) + 0.01
 
 
+async def test_shots_of_files_taken_away_are_mended_one_at_a_time(studio, footage):
+    """Two files of the cut are gone: what is wrong in one shot does not stand in the way of mending another."""
+    pid = studio.create_project("Trip", str(footage)).film.id
+    await studio.jobs.wait_idle(60)
+    photos = [v for v in studio.library(pid) if v.kind == "photo"][:3]
+    studio.apply_op(pid, "set_story", {"sections": [{"title": "", "shots": [{"asset": p.id, "duration": 2} for p in photos]}]})
+    for gone in photos[:2]:
+        (footage / gone.name).unlink()
+    studio.analyse(pid, ["scan"])
+    await studio.jobs.wait_idle(60)
+    first, second, _ = studio.view(pid).film.story.pictures()
+    with pytest.raises(OpError, match="No library item"):
+        studio.apply_op(pid, "update_shot", {"id": second.id, "asset": first.asset})  # a gone item does not spread
+    studio.apply_op(pid, "update_shot", {"id": first.id, "asset": photos[2].id})
+    studio.apply_op(pid, "remove_shots", {"ids": [second.id]})
+    assert [s.asset for s in studio.view(pid).film.story.pictures()] == [photos[2].id, photos[2].id]
+    with pytest.raises(OpError, match="No library item"):
+        studio.apply_op(pid, "update_shot", {"id": first.id, "asset": photos[0].id})
+
+
 async def test_a_clip_added_later_follows_the_sound_plan(studio, footage):
     pid = studio.create_project("Trip", str(footage)).film.id
     await studio.jobs.wait_idle()
