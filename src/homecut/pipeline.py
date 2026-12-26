@@ -251,7 +251,11 @@ class Studio:
                     shot.start, shot.duration = story.window(seen[0], wanted)
                     shot.duration = min(wanted, shot.duration) if not seen[0].speaks else shot.duration
                     shot.sound = shot.sound if was_clip else True
-            unknown = story.fit(result.film.story, lib.assets)
+            # An item nobody has must not come into a shot. A shot whose file was taken away since
+            # is as it was: it must not stand in the way of mending the cut, a shot at a time.
+            was = {s.id: s.asset for s in film.story.shots()} if film.story is not None else {}
+            gone = set(story.fit(result.film.story, lib.assets))
+            unknown = [s.asset for s in result.film.story.shots() if s.asset in gone and was.get(s.id) != s.asset]
             if unknown:
                 raise OpError(f"No library item '{unknown[0]}'.")
             if name == "add_shot" and not result.data.get("placed"):
